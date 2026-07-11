@@ -31,9 +31,27 @@ const AiChat = () => {
     try {
       const updatedData = await sendChatMessage(text, interactionId);
       dispatch(updateInteractionData(updatedData));
+
+      const action = updatedData.agent_action;
+      let aiText = '';
+
+      if (action === 'log') {
+        aiText = '✅ **Interaction logged successfully!** The form has been populated with the extracted details. You can ask me to summarize, generate a follow-up plan, or suggest next best actions.';
+      } else if (action === 'edit') {
+        aiText = '✏️ **Interaction updated.** The specified fields have been corrected in the form.';
+      } else if (action === 'update' && updatedData.follow_up) {
+        aiText = `📋 **Follow-up Plan Generated:**\n\n${updatedData.follow_up}`;
+      } else if (action === 'update' && updatedData.summary) {
+        aiText = `📝 **Meeting Summary:**\n\n${updatedData.summary}`;
+      } else if (action === 'suggest' && updatedData.follow_up) {
+        aiText = `💡 **Suggested Next Best Actions:**\n\n${updatedData.follow_up}`;
+      } else {
+        aiText = '✅ **Done!** The interaction record has been updated.';
+      }
+
       dispatch(addChatMessage({ 
         sender: 'ai', 
-        text: '✅ **Interaction logged successfully!** The details (HCP Name, Date, Sentiment, and Materials) have been automatically populated based on your summary. Would you like me to suggest a specific follow-up action, such as scheduling a meeting?',
+        text: aiText,
         success: true
       }));
     } catch (error) {
@@ -142,7 +160,7 @@ const AiChat = () => {
                   flexShrink: 0,
                 }}
               >
-                <span dangerouslySetInnerHTML={{ __html: msg.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') }} />
+                <span dangerouslySetInnerHTML={{ __html: msg.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>') }} />
               </Box>
             );
           }

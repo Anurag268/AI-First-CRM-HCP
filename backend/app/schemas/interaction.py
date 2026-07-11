@@ -32,6 +32,10 @@ class InteractionResponse(InteractionBase):
     class Config:
         from_attributes = True
 
+class ChatResponse(InteractionResponse):
+    """Extended response that also surfaces the agent action type to the frontend."""
+    agent_action: Optional[str] = None
+
 class ChatRequest(BaseModel):
     prompt: str
     interaction_id: Optional[int] = None
